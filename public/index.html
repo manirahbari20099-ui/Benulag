@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Benula • Airdrop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            background: #0f0e17;
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(245, 166, 35, 0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 80%, rgba(45, 125, 210, 0.05) 0%, transparent 55%);
+        }
+        .container {
+            width: 100%;
+            max-width: 460px;
+            background: #1a1926;
+            border-radius: 2.5rem;
+            padding: 2rem 1.5rem 2.2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+        .container::-webkit-scrollbar { width: 3px; }
+        .container::-webkit-scrollbar-thumb { background: rgba(245, 166, 35, 0.15); border-radius: 10px; }
+        .logo {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f5a623, #f7c948);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.3s;
+        }
+        .logo:hover { transform: scale(1.02); }
+        .sub-logo {
+            color: #8a86a0;
+            font-size: 0.75rem;
+            letter-spacing: 6px;
+            margin-bottom: 1.8rem;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+        .btn-group {
+            display: flex;
+            gap: 0.6rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+        .btn {
+            padding: 0.45rem 1.4rem;
+            border-radius: 2.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+            border: none;
+        }
+        .btn-gold {
+            background: rgba(245, 166, 35, 0.1);
+            color: #f5a623;
+            border: 1px solid rgba(245, 166, 35, 0.15);
+        }
+        .btn-gold:hover {
+            background: rgba(245, 166, 35, 0.18);
+            border-color: rgba(245, 166, 35, 0.3);
+            transform: scale(1.04);
+        }
+        .btn-blue {
+            background: rgba(45, 125, 210, 0.1);
+            color: #4a9eff;
+            border: 1px solid rgba(45, 125, 210, 0.15);
+        }
+        .btn-blue:hover {
+            background: rgba(45, 125, 210, 0.18);
+            border-color: rgba(45, 125, 210, 0.3);
+            transform: scale(1.04);
+        }
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 14, 23, 0.92);
+            backdrop-filter: blur(12px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 1.5rem;
+        }
+        .modal.show { display: flex; animation: modalFade 0.3s ease; }
+        @keyframes modalFade {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-content {
+            background: #1a1926;
+            border-radius: 2.5rem;
+            padding: 2rem 1.8rem;
+            max-width: 440px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+        .modal-close {
+            position: absolute;
+            top: 0.8rem;
+            right: 1.2rem;
+            font-size: 1.6rem;
+            color: #8a86a0;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: 0.3s;
+        }
+        .modal-close:hover { color: #f5a623; transform: rotate(90deg); }
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #f5a623;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+        .modal-title .sub {
+            font-size: 0.7rem;
+            color: #8a86a0;
+            display: block;
+            font-weight: 400;
+            margin-top: 0.2rem;
+        }
+        .modal-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(245, 166, 35, 0.1), transparent);
+            margin: 1rem 0;
+        }
+        .distro-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #d4d0d9;
+            font-size: 0.9rem;
+        }
+        .distro-item .percent { color: #f5a623; font-weight: 700; }
+        .distro-item .sub {
+            font-size: 0.6rem;
+            color: #8a86a0;
+            display: block;
+            font-weight: 400;
+        }
+        .distro-item .amount { color: #4a9eff; font-size: 0.7rem; font-weight: 600; }
+        .distro-addr {
+            margin-top: 1rem;
+            padding: 0.8rem 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            text-align: left;
+        }
+        .distro-addr .label {
+            color: #8a86a0;
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .distro-addr .value {
+            color: #4a9eff;
+            font-size: 0.6rem;
+            font-family: monospace;
+            word-break: break-all;
+            background: rgba(45, 125, 210, 0.05);
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.4rem;
+            display: inline-block;
+            margin-top: 0.1rem;
+            border: 1px solid rgba(45, 125, 210, 0.05);
+        }
+        .distro-note {
+            margin-top: 1rem;
+            color: #8a86a0;
+            font-size: 0.7rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            padding-top: 0.8rem;
+            line-height: 1.6;
+        }
+        .rules-list { text-align: left; padding: 0; }
+        .rules-list li {
+            color: #d4d0d9;
+            font-size: 0.8rem;
+            line-height: 1.8;
+            list-style: none;
+            padding: 0.4rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            padding-left: 1.8rem;
+            position: relative;
+        }
+        .rules-list li::before {
+            content: '◆';
+            color: #f5a623;
+            position: absolute;
+            left: 0;
+            font-size: 0.5rem;
+            top: 0.7rem;
+        }
+        .rules-list li .highlight { color: #4a9eff; font-weight: 600; }
+        .rules-list li .highlight-gold { color: #f5a623; font-weight: 600; }
+        .rules-note {
+            margin-top: 1rem;
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            background: rgba(245, 166, 35, 0.04);
+            border: 1px solid rgba(245, 166, 35, 0.06);
+            color: #8a86a0;
+            font-size: 0.7rem;
+            text-align: center;
+            line-height: 1.6;
+        }
+        .rules-note strong { color: #f5a623; font-weight: 600; }
+        .token-box {
+            background: rgba(245, 166, 35, 0.04);
+            border-radius: 2.2rem;
+            padding: 0.8rem 1rem;
+            margin: 0.5rem 0 1.2rem;
+            border: 1px solid rgba(245, 166, 35, 0.06);
+        }
+        .token-box .amount {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #f5a623, #f7c948);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .token-box .label {
+            color: #8a86a0;
+            font-size: 0.7rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 1rem 0 0.8rem;
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 1.8rem;
+            padding: 0.55rem 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            opacity: 0.3;
+            pointer-events: none;
+            transition: all 0.4s ease;
+        }
+        .step.active {
+            opacity: 1;
+            pointer-events: auto;
+            border-color: rgba(245, 166, 35, 0.12);
+            background: rgba(245, 166, 35, 0.04);
+        }
+        .step.done {
+            opacity: 0.7;
+            pointer-events: none;
+            border-color: rgba(46, 204, 113, 0.08);
+            background: rgba(46, 204, 113, 0.03);
+        }
+        .step.done .step-icon { background: rgba(46, 204, 113, 0.12); color: #2ecc71; }
+        .step.locked { opacity: 0.3; pointer-events: none; }
+        .step-left { display: flex; align-items: center; gap: 0.6rem; }
+        .step-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            color: #8a86a0;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: 0.3s;
+        }
+        .step.active .step-icon { background: rgba(245, 166, 35, 0.1); color: #f5a623; }
+        .step-text {
+            font-size: 0.85rem;
+            color: #d4d0d9;
+            font-weight: 500;
+        }
+        .step-text .highlight { color: #f5a623; }
+        .step-text .highlight-blue { color: #4a9eff; }
+        .step-action {
+            font-size: 0.65rem;
+            font-weight: 600;
+            background: rgba(245, 166, 35, 0.06);
+            padding: 0.25rem 0.8rem;
+            border-radius: 2rem;
+            color: #f5a623;
+            border: 1px solid rgba(245, 166, 35, 0.06);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .step-action:hover { background: rgba(245, 166, 35, 0.12); }
+        .step.done .step-action { opacity: 0.2; pointer-events: none; }
+        .step.locked .step-action { opacity: 0.2; pointer-events: none; }
+        .status-box {
+            margin-top: 0.6rem;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1.8rem;
+            font-size: 0.8rem;
+            display: none;
+            font-weight: 500;
+        }
+        .status-box.show { display: block; animation: modalFade 0.3s ease; }
+        .status-box.success {
+            background: rgba(46, 204, 113, 0.06);
+            border: 1px solid rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+        .status-box.error {
+            background: rgba(231, 76, 60, 0.06);
+            border: 1px solid rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        .status-box.info {
+            background: rgba(74, 158, 255, 0.04);
+            border: 1px solid rgba(74, 158, 255, 0.06);
+            color: #4a9eff;
+        }
+        .daily-section {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .daily-section .info {
+            display: flex;
+            justify-content: space-between;
+            color: #8a86a0;
+            font-size: 0.7rem;
+        }
+        .daily-section .info span { color: #f5a623; }
+        .daily-btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 2.5rem;
+            border: none;
+            background: linear-gradient(135deg, #f5a623, #e09520);
+            color: #0f0e17;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+        .daily-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 4px 25px rgba(245, 166, 35, 0.25);
+        }
+        .daily-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .referral-section {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            border-radius: 1.8rem;
+            background: rgba(74, 158, 255, 0.02);
+            border: 1px solid rgba(74, 158, 255, 0.05);
+        }
+        .referral-section .ref-link {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.4rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.65rem;
+            color: #4a9eff;
+            font-family: monospace;
+            word-break: break-all;
+            cursor: pointer;
+            border: 1px solid rgba(74, 158, 255, 0.05);
+            margin: 0.3rem 0;
+            transition: 0.3s;
+            text-align: center;
+        }
+        .referral-section .ref-link:hover { background: rgba(74, 158, 255, 0.05); }
+        .referral-section .ref-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #8a86a0;
+            font-size: 0.7rem;
+        }
+        .referral-section .ref-stats span { color: #4a9eff; }
+        .tasks-section {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .tasks-section .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        .tasks-section .task-header .title {
+            color: #d4d0d9;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .tasks-section .task-header .badge {
+            background: rgba(245, 166, 35, 0.1);
+            color: #f5a623;
+            padding: 0.15rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+        .task-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 1.2rem;
+            padding: 0.6rem 0.8rem;
+            margin-top: 0.4rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .task-item .task-title { color: #d4d0d9; font-size: 0.8rem; font-weight: 500; }
+        .task-item .task-desc { color: #8a86a0; font-size: 0.7rem; }
+        .task-item .task-reward { color: #f5a623; font-size: 0.7rem; font-weight: 600; }
+        .task-item .task-actions {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .task-item .task-actions input {
+            flex: 1;
+            padding: 0.3rem 0.6rem;
+            border-radius: 1.8rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #d4d0d9;
+            font-size: 0.7rem;
+            outline: none;
+            font-family: monospace;
+            min-width: 80px;
+        }
+        .task-item .task-actions input:focus { border-color: rgba(245, 166, 35, 0.15); }
+        .task-item .task-actions button {
+            padding: 0.3rem 0.8rem;
+            border-radius: 1.8rem;
+            border: none;
+            background: linear-gradient(135deg, #f5a623, #e09520);
+            color: #0f0e17;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .task-item .task-actions button:hover:not(:disabled) { transform: scale(1.05); }
+        .task-item .task-actions button:disabled { opacity: 0.3; cursor: not-allowed; }
+        .task-item .task-link {
+            color: #4a9eff;
+            font-size: 0.65rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 0.2rem;
+        }
+        .task-item .task-link:hover { text-decoration: underline; }
+        .task-item.completed { opacity: 0.5; border-color: rgba(46, 204, 113, 0.1); }
+        .task-item.completed .task-title { color: #2ecc71; }
+        .no-tasks {
+            color: #8a86a0;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 0.5rem 0;
+        }
+        .admin-panel {
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 1.8rem;
+            background: rgba(245, 166, 35, 0.02);
+            border: 1px solid rgba(245, 166, 35, 0.05);
+            display: none;
+        }
+        .admin-panel.show { display: block; animation: modalFade 0.4s ease; }
+        .admin-panel .admin-title {
+            color: #f5a623;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+        .admin-panel .admin-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .admin-panel .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.5rem;
+            border-radius: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .admin-panel .stat-card .num {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f5a623;
+        }
+        .admin-panel .stat-card .lbl {
+            font-size: 0.55rem;
+            color: #8a86a0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .admin-panel .admin-section {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .admin-panel .admin-section .section-title {
+            color: #d4d0d9;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .admin-panel .admin-section .admin-input-group {
+            display: flex;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.3rem;
+        }
+        .admin-panel .admin-section .admin-input-group input,
+        .admin-panel .admin-section .admin-input-group textarea {
+            padding: 0.4rem 0.6rem;
+            border-radius: 1.2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #d4d0d9;
+            font-size: 0.7rem;
+            outline: none;
+            transition: 0.3s;
+            flex: 1;
+            min-width: 80px;
+        }
+        .admin-panel .admin-section .admin-input-group input:focus,
+        .admin-panel .admin-section .admin-input-group textarea:focus {
+            border-color: rgba(245, 166, 35, 0.15);
+        }
+        .admin-panel .admin-section .admin-input-group textarea {
+            min-width: 100%;
+            resize: vertical;
+            min-height: 40px;
+            font-family: inherit;
+        }
+        .admin-panel .admin-section .admin-btn {
+            padding: 0.4rem 1rem;
+            border-radius: 1.8rem;
+            border: none;
+            background: linear-gradient(135deg, #f5a623, #e09520);
+            color: #0f0e17;
+            font-weight: 600;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .admin-panel .admin-section .admin-btn:hover { transform: scale(1.04); }
+        .admin-panel .admin-section .admin-btn-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.1);
+        }
+        .admin-panel .admin-section .admin-btn-danger:hover { background: rgba(231, 76, 60, 0.15); }
+        .admin-panel .admin-user-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 0.3rem;
+        }
+        .admin-panel .admin-user-list .user-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.3rem 0.4rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.65rem;
+            color: #d4d0d9;
+            gap: 0.3rem;
+            flex-wrap: wrap;
+        }
+        .admin-panel .admin-user-list .user-item .u-wallet {
+            font-family: monospace;
+            color: #4a9eff;
+            font-size: 0.55rem;
+            word-break: break-all;
+        }
+        .admin-panel .admin-user-list .user-item .u-tokens { color: #f5a623; font-weight: 600; }
+        .admin-panel .admin-user-list .user-item .u-days { color: #8a86a0; }
+        .admin-panel .admin-user-list::-webkit-scrollbar { width: 3px; }
+        .admin-panel .admin-user-list::-webkit-scrollbar-thumb { background: rgba(245, 166, 35, 0.15); border-radius: 10px; }
+        
+        .admin-login-modal .modal-content { max-width: 360px; }
+        .admin-login-modal input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 2.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #d4d0d9;
+            font-size: 0.9rem;
+            outline: none;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+        .admin-login-modal input:focus { border-color: rgba(245, 166, 35, 0.2); }
+        .admin-login-modal .login-btn {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 2.2rem;
+            border: none;
+            background: linear-gradient(135deg, #f5a623, #e09520);
+            color: #0f0e17;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .admin-login-modal .login-btn:hover { transform: scale(1.02); }
+        .admin-login-modal .error-msg {
+            color: #e74c3c;
+            font-size: 0.7rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+        .admin-login-modal .error-msg.show { display: block; }
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(245, 166, 35, 0.1);
+            border-top-color: #f5a623;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 480px) {
+            .container { padding: 1.5rem 1rem 1.8rem; border-radius: 2rem; }
+            .logo { font-size: 2.4rem; }
+            .token-box .amount { font-size: 2.2rem; }
+            .step-text { font-size: 0.75rem; }
+            .modal-content { padding: 1.5rem 1.2rem; }
+            .btn-group { gap: 0.4rem; }
+            .btn { font-size: 0.65rem; padding: 0.35rem 1rem; }
+            .admin-panel .admin-stats { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="logo" id="mainLogo">Benula</div>
+        <div class="sub-logo">⚡ Airdrop</div>
+
+        <div class="btn-group">
+            <button class="btn btn-gold" id="distroBtn">📊 Distribution</button>
+            <button class="btn btn-blue" id="rulesBtn">📋 Rules</button>
+        </div>
+
+        <div class="token-box">
+            <div class="label">✦ Your Benula Tokens</div>
+            <div class="amount" id="tokenDisplay"><span class="loading-spinner"></span></div>
+        </div>
+
+        <div class="steps">
+            <div class="step active" id="stepChannel">
+                <div class="step-left">
+                    <span class="step-icon">1</span>
+                    <span class="step-text">Join <span class="highlight">Channel</span></span>
+                </div>
+                <span class="step-action" id="btnChannel">Join →</span>
+            </div>
+            <div class="step locked" id="stepGroup">
+                <div class="step-left">
+                    <span class="step-icon">2</span>
+                    <span class="step-text">Join <span class="highlight">Group</span></span>
+                </div>
+                <span class="step-action" id="btnGroup">Join →</span>
+            </div>
+        </div>
+
+        <div class="status-box" id="statusBox">
+            <span id="statusMsg">Processing...</span>
+        </div>
+
+        <div class="daily-section" id="dailySection">
+            <div class="info">
+                <span>📅 Daily Check</span>
+                <span>Days: <span id="dailyDays">0</span> | +5 Tokens/day</span>
+            </div>
+            <button class="daily-btn" id="dailyBtn">☀️ Claim Daily Reward</button>
+            <div style="font-size:0.55rem;color:#8a86a0;margin-top:0.3rem;" id="dailyStatus"></div>
+        </div>
+
+        <div class="referral-section" id="referralSection">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:#d4d0d9;font-size:0.8rem;font-weight:600;">👥 Referrals</span>
+                <span style="color:#8a86a0;font-size:0.7rem;">+20 Tokens each</span>
+            </div>
+            <div class="ref-stats">
+                <span>Referrals: <span id="refCount">0</span></span>
+                <span>Earned: <span id="refEarned">0</span> tokens</span>
+            </div>
+            <div class="ref-link" id="refLink">🔗 Click to copy referral link</div>
+        </div>
+
+        <div class="tasks-section" id="tasksSection">
+            <div class="task-header">
+                <span class="title">📋 Tasks</span>
+                <span class="badge" id="taskBadge">0 pending</span>
+            </div>
+            <div id="tasksList">
+                <div class="no-tasks">Loading tasks...</div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="adminPanel">
+            <div class="admin-title">🔐 Admin Dashboard</div>
+            <div class="admin-stats" id="adminStats">
+                <div class="stat-card"><div class="num" id="statUsersToday">0</div><div class="lbl">Today</div></div>
+                <div class="stat-card"><div class="num" id="statUsersTotal">0</div><div class="lbl">Total Users</div></div>
+                <div class="stat-card"><div class="num" id="statTokensTotal">0</div><div class="lbl">Total Tokens</div></div>
+            </div>
+            <div class="admin-section">
+                <div class="section-title">📌 Add New Task</div>
+                <div class="admin-input-group">
+                    <input type="text" id="taskTitle" placeholder="Title" />
+                    <input type="text" id="taskCode" placeholder="Verify Code" />
+                </div>
+                <div class="admin-input-group">
+                    <input type="text" id="taskLink" placeholder="Link" />
+                    <input type="number" id="taskReward" placeholder="Reward" value="10" />
+                </div>
+                <div class="admin-input-group">
+                    <textarea id="taskDesc" placeholder="Description"></textarea>
+                </div>
+                <button class="admin-btn" id="addTaskBtn">➕ Add Task</button>
+            </div>
+            <div class="admin-section">
+                <div class="section-title">📋 Manage Tasks</div>
+                <div id="adminTasksList"></div>
+            </div>
+            <div class="admin-section">
+                <div class="section-title">👥 All Users</div>
+                <div class="admin-user-list" id="adminUsersList">
+                    <div class="no-tasks">No users registered yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal admin-login-modal" id="adminLoginModal">
+        <div class="modal-content">
+            <button class="modal-close" id="adminLoginClose">✕</button>
+            <div class="modal-title">🔐 Admin Access</div>
+            <input type="password" id="adminPassword" placeholder="Enter admin password" />
+            <div class="error-msg" id="loginError">❌ Invalid password!</div>
+            <button class="login-btn" id="adminLoginBtn">🔓 Unlock</button>
+        </div>
+    </div>
+
+    <!-- Distribution Modal -->
+    <div class="modal" id="distroModal">
+        <div class="modal-content">
+            <button class="modal-close" id="distroClose">✕</button>
+            <div class="modal-title">📊 Token Distribution<span class="sub">Total Supply: 1,000,000,000 Benula</span></div>
+            <div class="distro-item"><span class="label">Community <span class="sub">Airdrop, Ecosystem, Rewards</span></span><span><span class="percent">68%</span> <span class="amount">680,000,000</span></span></div>
+            <div class="distro-item"><span class="label">Team <span class="sub">Locked for 17 months</span></span><span><span class="percent">15%</span> <span class="amount">150,000,000</span></span></div>
+            <div class="distro-item"><span class="label">Liquidity <span class="sub">DEX &amp; CEX</span></span><span><span class="percent">12%</span> <span class="amount">120,000,000</span></span></div>
+            <div class="distro-item"><span class="label">Development <span class="sub">Marketing &amp; Growth</span></span><span><span class="percent">5%</span> <span class="amount">50,000,000</span></span></div>
+            <div class="modal-divider"></div>
+            <div class="distro-addr"><div class="label">🔒 Lock Contract</div><div class="value">EQBgEkaccYjsLlouhwfHYEwDsaqheUJDyrOKlUuT3cwYcXGm</div><div class="label" style="margin-top:0.6rem;">📜 Token Contract</div><div class="value">EQAAyD2rvFeU5kHn6z9enYs3Px9GtiOqeW6ig368RSI3v_dJ</div></div>
+            <div class="distro-note">🔒 All team tokens are locked via smart contract for 17 months.</div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="modal" id="rulesModal">
+        <div class="modal-content">
+            <button class="modal-close" id="rulesClose">✕</button>
+            <div class="modal-title">📋 Airdrop Rules<span class="sub">Read carefully before participating</span></div>
+            <div class="rules-list">
+                <li>Join our <span class="highlight">Telegram Channel</span> and <span class="highlight">Group</span></li>
+                <li>Complete <span class="highlight">daily check</span> to earn <span class="highlight-gold">5 Benula</span> per day</li>
+                <li>Invite friends and earn <span class="highlight-gold">20 Benula</span> per referral</li>
+                <li>Complete <span class="highlight">tasks</span> to earn additional tokens</li>
+            </div>
+            <div class="rules-note">⚠️ <strong>Important:</strong> Make sure to complete all steps to get your bonus!</div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        //  CONFIG
+        // =============================================
+        const ADMIN_PASSWORD = '@Manirahbari_200_9';
+        const CHANNEL_LINK = 'https://t.me/Benula_Official';
+        const GROUP_LINK = 'https://t.me/BenulaOfficial';
+
+        // =============================================
+        //  STATE
+        // =============================================
+        let userId = null;
+        let userData = null;
+        let isAdmin = false;
+        let clickCount = 0;
+        let clickTimer = null;
+
+        // =============================================
+        //  API CALLS
+        // =============================================
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (body) options.body = JSON.stringify(body);
+
+            const res = await fetch(endpoint, options);
+            if (!res.ok) {
+                const error = await res.json();
+                throw new Error(error.error || 'API error');
+            }
+            return res.json();
+        }
+
+        // =============================================
+        //  USER FUNCTIONS
+        // =============================================
+        function getUserId() {
+            let id = localStorage.getItem('benula_user_id');
+            if (!id) {
+                id = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
+                localStorage.setItem('benula_user_id', id);
+            }
+            return id;
+        }
+
+        async function getOrCreateUser() {
+            userId = getUserId();
+            try {
+                let user = await apiCall(`/api/user/${userId}`);
+                if (!user) {
+                    user = await apiCall('/api/user', 'POST', { user_id: userId });
+                }
+                userData = user;
+                return user;
+            } catch (e) {
+                console.error('Error:', e);
+                showStatus('error', '❌ Failed to load user data');
+                return null;
+            }
+        }
+
+        async function updateUser(updates) {
+            try {
+                const user = await apiCall(`/api/user/${userId}`, 'PUT', updates);
+                userData = user;
+                return user;
+            } catch (e) {
+                console.error('Error updating user:', e);
+                return null;
+            }
+        }
+
+        // =============================================
+        //  UTILITY
+        // =============================================
+        function getToday() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function showStatus(type, msg) {
+            const box = document.getElementById('statusBox');
+            const el = document.getElementById('statusMsg');
+            box.className = 'status-box show ' + type;
+            el.textContent = msg;
+            setTimeout(() => box.classList.remove('show'), 5000);
+        }
+
+        function getReferralLink() {
+            return window.location.origin + window.location.pathname + '?ref=' + userId;
+        }
+
+        // =============================================
+        //  LOGO CLICK - 5x برای ادمین
+        // =============================================
+        document.getElementById('mainLogo').addEventListener('click', function() {
+            clickCount++;
+            if (clickTimer) clearTimeout(clickTimer);
+            clickTimer = setTimeout(() => clickCount = 0, 2000);
+            if (clickCount >= 5) {
+                clickCount = 0;
+                clearTimeout(clickTimer);
+                document.getElementById('adminLoginModal').classList.add('show');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('loginError').classList.remove('show');
+            }
+        });
+
+        // =============================================
+        //  ADMIN LOGIN
+        // =============================================
+        document.getElementById('adminLoginBtn').addEventListener('click', function() {
+            const password = document.getElementById('adminPassword').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('adminLoginModal').classList.remove('show');
+                isAdmin = true;
+                document.getElementById('adminPanel').classList.add('show');
+                showStatus('success', '🔓 Admin access granted!');
+                loadAdminData();
+            } else {
+                document.getElementById('loginError').classList.add('show');
+                document.getElementById('adminPassword').value = '';
+            }
+        });
+
+        document.getElementById('adminPassword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+        });
+
+        document.getElementById('adminLoginClose').addEventListener('click', function() {
+            document.getElementById('adminLoginModal').classList.remove('show');
+        });
+
+        // =============================================
+        //  DAILY CHECK
+        // =============================================
+        async function doDailyCheck() {
+            const today = getToday();
+            
+            const checks = await apiCall(`/api/daily/${userId}`);
+            if (checks.some(c => c.check_date === today)) {
+                showStatus('error', '❌ Already checked today!');
+                return;
+            }
+
+            await apiCall('/api/daily', 'POST', {
+                user_id: userId,
+                check_date: today,
+                tokens_earned: 5
+            });
+
+            showStatus('success', '✅ +5 Tokens!');
+            await loadAllData();
+        }
+
+        // =============================================
+        //  REFERRAL
+        // =============================================
+        async function handleReferral() {
+            const link = getReferralLink();
+            navigator.clipboard.writeText(link).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = link;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            });
+            showStatus('success', '📋 Link copied!');
+        }
+
+        // =============================================
+        //  TASKS
+        // =============================================
+        async function completeTask(taskId) {
+            const input = document.getElementById(`taskCode_${taskId}`);
+            if (!input) return;
+            const code = input.value.trim();
+            if (!code) {
+                showStatus('error', '❌ Enter verification code.');
+                return;
+            }
+
+            try {
+                const result = await apiCall('/api/complete-task', 'POST', {
+                    user_id: userId,
+                    task_id: taskId,
+                    code: code
+                });
+                showStatus('success', `✅ +${result.reward} Tokens!`);
+                await loadAllData();
+            } catch (e) {
+                showStatus('error', '❌ ' + e.message);
+            }
+        }
+
+        // =============================================
+        //  ADMIN FUNCTIONS
+        // =============================================
+        async function addTask() {
+            if (!isAdmin) return;
+            
+            const title = document.getElementById('taskTitle').value.trim();
+            const desc = document.getElementById('taskDesc').value.trim();
+            const link = document.getElementById('taskLink').value.trim();
+            const reward = parseInt(document.getElementById('taskReward').value) || 10;
+            const code = document.getElementById('taskCode').value.trim();
+
+            if (!title || !link || !code) {
+                showStatus('error', '❌ Fill all fields.');
+                return;
+            }
+
+            const taskId = 'task_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+            
+            await apiCall('/api/tasks', 'POST', {
+                task_id: taskId,
+                title,
+                description: desc,
+                link,
+                reward,
+                verify_code: code
+            });
+
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDesc').value = '';
+            document.getElementById('taskLink').value = '';
+            document.getElementById('taskCode').value = '';
+            document.getElementById('taskReward').value = '10';
+
+            showStatus('success', '✅ Task added!');
+            await loadAllData();
+        }
+
+        async function deleteTask(taskId) {
+            if (!isAdmin || !confirm('Delete this task?')) return;
+            await apiCall(`/api/tasks/${taskId}`, 'DELETE');
+            showStatus('success', '✅ Task deleted!');
+            await loadAllData();
+        }
+
+        async function loadAdminData() {
+            if (!isAdmin) return;
+            const stats = await apiCall('/api/admin/stats');
+            document.getElementById('statUsersToday').textContent = stats.todayUsers || 0;
+            document.getElementById('statUsersTotal').textContent = stats.totalUsers || 0;
+            document.getElementById('statTokensTotal').textContent = stats.totalTokens || 0;
+        }
+
+        // =============================================
+        //  LOAD ALL DATA
+        // =============================================
+        async function loadAllData() {
+            await getOrCreateUser();
+            if (!userData) return;
+
+            // Tokens
+            document.getElementById('tokenDisplay').textContent = userData.tokens || 0;
+
+            // Steps
+            const stepChannel = document.getElementById('stepChannel');
+            const stepGroup = document.getElementById('stepGroup');
+
+            stepChannel.className = 'step';
+            if (!userData.channel_joined) stepChannel.classList.add('active');
+            else stepChannel.classList.add('done');
+
+            stepGroup.className = 'step';
+            if (userData.channel_joined && !userData.group_joined) stepGroup.classList.add('active');
+            else if (userData.group_joined) stepGroup.classList.add('done');
+            else stepGroup.classList.add('locked');
+
+            // Daily checks
+            const checks = await apiCall(`/api/daily/${userId}`);
+            document.getElementById('dailyDays').textContent = checks.length;
+            
+            const today = getToday();
+            const checkedToday = checks.some(c => c.check_date === today);
+            if (checkedToday) {
+                document.getElementById('dailyBtn').disabled = true;
+                document.getElementById('dailyBtn').textContent = '✅ Already Claimed';
+                document.getElementById('dailyStatus').textContent = 'Come back tomorrow!';
+            } else {
+                document.getElementById('dailyBtn').disabled = false;
+                document.getElementById('dailyBtn').textContent = '☀️ Claim Daily Reward';
+                document.getElementById('dailyStatus').textContent = 'Get +5 Benula!';
+            }
+
+            // Referrals
+            const referrals = await apiCall(`/api/referrals/${userId}`);
+            document.getElementById('refCount').textContent = referrals.length;
+            const earned = referrals.reduce((sum, r) => sum + (r.tokens_earned || 0), 0);
+            document.getElementById('refEarned').textContent = earned;
+            document.getElementById('refLink').textContent = getReferralLink();
+
+            // Tasks
+            const tasks = await apiCall('/api/tasks');
+            const completed = await apiCall(`/api/completed/${userId}`);
+            const completedIds = completed.map(c => c.task_id);
+            const pending = tasks.filter(t => !completedIds.includes(t.task_id));
+
+            document.getElementById('taskBadge').textContent = pending.length + ' pending';
+
+            if (tasks.length === 0) {
+                document.getElementById('tasksList').innerHTML = '<div class="no-tasks">No active tasks.</div>';
+            } else {
+                let html = '';
+                tasks.forEach(task => {
+                    const isCompleted = completedIds.includes(task.task_id);
+                    html += `
+                        <div class="task-item ${isCompleted ? 'completed' : ''}">
+                            <div class="task-title">${task.title}</div>
+                            <div class="task-desc">${task.description || ''}</div>
+                            <a href="${task.link}" target="_blank" class="task-link">🔗 Open Task</a>
+                            <div class="task-reward">🏆 ${task.reward} Benula</div>
+                            ${!isCompleted ? `
+                                <div class="task-actions">
+                                    <input type="text" placeholder="Enter code" id="taskCode_${task.task_id}" />
+                                    <button onclick="completeTask('${task.task_id}')">✅ Submit</button>
+                                </div>
+                            ` : `
+                                <div style="color:#2ecc71;font-size:0.65rem;margin-top:0.3rem;">✅ Completed</div>
+                            `}
+                        </div>
+                    `;
+                });
+                document.getElementById('tasksList').innerHTML = html;
+            }
+
+            if (isAdmin) await loadAdminData();
+        }
+
+        // =============================================
+        //  CHECK REFERRAL
+        // =============================================
+        async function checkReferral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ref = urlParams.get('ref');
+            
+            if (ref && ref !== userId) {
+                try {
+                    await apiCall('/api/referral', 'POST', {
+                        referrer_id: userId,
+                        referred_id: ref
+                    });
+                    showStatus('success', '🎉 +20 Tokens from referral!');
+                    await loadAllData();
+                } catch (e) {
+                    // Already referred or error
+                }
+            }
+        }
+
+        // =============================================
+        //  EVENTS
+        // =============================================
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadAllData();
+            await checkReferral();
+
+            // Channel
+            document.getElementById('btnChannel').addEventListener('click', async function() {
+                window.open(CHANNEL_LINK, '_blank');
+                if (!userData.channel_joined) {
+                    await updateUser({ channel_joined: true });
+                    await loadAllData();
+                    showStatus('success', '✅ Channel joined!');
+                }
+            });
+
+            // Group
+            document.getElementById('btnGroup').addEventListener('click', async function() {
+                window.open(GROUP_LINK, '_blank');
+                if (!userData.group_joined) {
+                    await updateUser({ group_joined: true });
+                    await loadAllData();
+                    showStatus('success', '✅ Group joined!');
+                }
+            });
+
+            // Daily
+            document.getElementById('dailyBtn').addEventListener('click', doDailyCheck);
+
+            // Referral
+            document.getElementById('refLink').addEventListener('click', handleReferral);
+
+            // Modals
+            document.getElementById('distroBtn').addEventListener('click', function() {
+                document.getElementById('distroModal').classList.add('show');
+            });
+            document.getElementById('distroClose').addEventListener('click', function() {
+                document.getElementById('distroModal').classList.remove('show');
+            });
+            document.getElementById('distroModal').addEventListener('click', function(e) {
+                if (e.target === e.currentTarget) document.getElementById('distroModal').classList.remove('show');
+            });
+
+            document.getElementById('rulesBtn').addEventListener('click', function() {
+                document.getElementById('rulesModal').classList.add('show');
+            });
+            document.getElementById('rulesClose').addEventListener('click', function() {
+                document.getElementById('rulesModal').classList.remove('show');
+            });
+            document.getElementById('rulesModal').addEventListener('click', function(e) {
+                if (e.target === e.currentTarget) document.getElementById('rulesModal').classList.remove('show');
+            });
+
+            // Admin - Add Task
+            document.getElementById('addTaskBtn').addEventListener('click', addTask);
+
+            console.log('🚀 Benula Airdrop on Railway loaded!');
+            console.log('👤 User:', userId);
+            console.log('💰 Tokens:', userData?.tokens);
+        });
+
+        // Global function for task completion
+        window.completeTask = completeTask;
+    </script>
+</body>
+  </html>
